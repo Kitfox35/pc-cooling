@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>The Physics of PC Cooling</title>
+<style>
+body { min-height: 100vh; margin: 0; padding: 20px; box-sizing: border-box; transition: background 0.4s; }
+canvas { background: white; }
+</style>
+</head>
+<body>
+
+<div class="page">
+<h1>The Physics of PC Cooling</h1>
+<p>by Zayd Mohammad</p>
+<p>Ever wondered why your Laptop or Desktop sound like a jet engine?</p>
+<p>Or if its hot enough to cook eggs???</p>
+<button onclick="show(1)">ENTER THE SIMULATION :D</button>
+</div>
+
+<div class="page">
+<h1>Which PC do YOU think will run cooler?</h1>
+<p>Why do some computers overheat, and how can physics help prevent it?</p>
+
+<button onclick="pick('A')">A: [huge heatsink, no paste]</button>
+<button onclick="pick('B')">B: [medium heatsink, good paste]</button>
+</div>
+
+<div class="page">
+<h1>Why Cool the Computer?</h1>
+<p>CPUs and GPUs generate a lot of heat during processing.</p>
+<p>If not cooled, heat can lead to thermal throttling and degrade components.</p>
+<p>Try moving the load slider and see how hot it gets!</p>
+</div>
+
+<div class="page">
+<h1>Why use thermal paste?</h1>
+<p>Thermal Conductivity is measured in (Watts/(mK))</p>
+<p>That means something like thermal paste will help heat transfer between the CPU and Heatsink! </p>
+
+<p>Move the paste slider. What fills the gap when there is no paste? (Hint: Ur breathing it)</p>
+</div>
+
+<div class="page">
+<h1>Heatsink stuff</h1>
+<p>Fourier’s Law of Heat Conduction is q = k × A × ΔT / s</p>
+<ul>
+<li>q = heat transfer rate (Watts)</li>
+<li>k = thermal conductivity of the material (W/m·K)</li>
+<li>A = surface area for heat transfer (m²)</li>
+<li>ΔT = temperature difference across the material (°C or K)</li>
+<li>s = thickness of the material (m)</li>
+</ul>
+<p>This means the larger the heatsink, the more heat that escapes from the CPU.
+  Move the heatsink slider. Which letter do you think is it changing?</p>
+</div>
+
+<div class="page">
+<h1>Cool, my fans!</h1>
+<p>Move the fan slider! The more air, the more heat that gets dissipated!</p>
+</div>
+
+<div class="page">
+<h1>THE PLAYGROUND :D</h1>
+<p>Play around with the sliders to ur hearts content!</p>
+<p>Watch the background to keep an eye on the temps!</p>
+
+</div>
+
+<div class="page">
+<h1>My Background</h1>
+<p>I own and operate Zayds Custom Pcs in SoCal! I'm super passionate about building them!</p>
+<p>Ofc, this is a simple simulation and not exact</p>
+<h3>Works Cited</h3>
+<p>Gamers Nexus: How coolers work</p>
+<p><a href="https://www.youtube.com/watch?v=ieMvtUpFENM&amp;t=14s">https://www.youtube.com/watch?v=ieMvtUpFENM&amp;t=14s</a></p>
+</div>
+
+<div id="sim">
+<canvas id="pic" width="500" height="230" style="border: 1px solid black"></canvas>
+<h2><span id="temp"></span> °C</h2>
+<p id="loadBox">[load] <input type="range" id="load" min="15" max="150" oninput="draw()"> <span id="loadNum"></span> W</p>
+<p id="pasteBox">[paste] <input type="range" id="paste" min="0" max="100" oninput="draw()"> <span id="pasteNum"></span></p>
+<p id="sizeBox">[heatsink] <input type="range" id="size" min="50" max="200" oninput="draw()"> <span id="sizeNum"></span></p>
+<p id="fanBox">[fan] <input type="range" id="fan" min="0" max="100" oninput="draw()"> <span id="fanNum"></span></p>
+</div>
+
+<hr>
+<button onclick="show(0)">0</button>
+<button onclick="show(1)">1</button>
+<button onclick="show(2)">2</button>
+<button onclick="show(3)">3</button>
+<button onclick="show(4)">4</button>
+<button onclick="show(5)">5</button>
+<button onclick="show(6)">6</button>
+<button onclick="show(7)">7</button>
+
+<script>
+function get(id) {
+  return document.getElementById(id);
+}
+
+function pick(letter) {
+  show(2);
+}
+
+function hideIf(id, hide) {
+  get(id).style.display = hide ? "none" : "block";
+}
+
+function show(n) {
+  var pages = document.getElementsByClassName("page");
+  for (var i = 0; i < pages.length; i++) {
+    pages[i].style.display = "none";
+  }
+  pages[n].style.display = "block";
+
+  hideIf("sim", n < 2 || n > 6);
+  hideIf("loadBox", n != 2 && n != 6);
+  hideIf("pasteBox", n != 3 && n != 6);
+  hideIf("sizeBox", n != 4 && n != 6);
+  hideIf("fanBox", n != 5 && n != 6);
+
+  get("load").value = 100;
+  get("paste").value = 50;
+  get("size").value = 100;
+  get("fan").value = 50;
+  if (n == 6) {
+    get("load").value = 150;
+    get("fan").value = 100;
+  }
+  draw();
+}
+
+function draw() {
+  var load = Number(get("load").value);
+  var paste = Number(get("paste").value);
+  var size = Number(get("size").value);
+  var fan = Number(get("fan").value);
+
+  get("loadNum").innerHTML = load;
+  get("pasteNum").innerHTML = paste;
+  get("sizeNum").innerHTML = size;
+  get("fanNum").innerHTML = fan;
+
+  var c = get("pic").getContext("2d");
+  c.clearRect(0, 0, 500, 230);
+  c.fillStyle = "gray";
+  c.fillRect(250 - size / 2, 80, size, 100);
+  c.fillStyle = "orange";
+  c.fillRect(250 - paste / 2, 180, paste, 10);
+  c.fillStyle = "green";
+  c.fillRect(220, 190, 60, 30);
+  c.fillStyle = "red";
+  c.fillRect(250 - load / 20, 20, load / 10, 60);
+  c.fillStyle = "blue";
+  c.fillRect(20, 130 - fan / 10, 110, fan / 5);
+
+  c.fillStyle = "black";
+  c.font = "14px Arial";
+  c.fillText("Heat", 265, 50);
+  c.fillText("Heatsink", 260 + size / 2, 135);
+  c.fillText("CPU", 290, 212);
+  if (paste > 0) {
+    c.fillText("Thermal Paste", 310, 192);
+  }
+  if (fan > 0) {
+    c.fillText("Airflow", 20, 112);
+  }
+
+  var pasteHeat;
+  if (paste < 50) {
+    pasteHeat = 0.35 - paste * 0.006;
+  } else {
+    pasteHeat = 0.05 + (paste - 50) * 0.0006;
+  }
+  var sinkHeat = 25 / (size * (0.3 + 0.007 * fan));
+  var temp = 25 + load * (pasteHeat + sinkHeat);
+  if (temp > 100) {
+    temp = 100;
+  }
+  get("temp").innerHTML = Math.round(temp);
+
+  // page background: pale blue when cool, warm red when hot
+  var t = (temp - 25) / 75;
+  var r = 220 + 35 * t;
+  var g = 235 - 35 * t;
+  var b = 255 - 65 * t;
+  document.body.style.background = "rgb(" + r + "," + g + "," + b + ")";
+}
+
+show(0);
+</script>
+
+</body>
+</html>
